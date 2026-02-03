@@ -1,0 +1,931 @@
+import React, { useState, useEffect } from 'react';
+import { Camera, BookOpen, Volume2, Award, Home, List, CheckCircle, Star, Play, ChevronRight, Book, MessageCircle, Pen, Users, Calendar, Globe } from 'lucide-react';
+
+// منهاج Goethe Institut الشامل من A1 إلى B2
+const goetheCurriculum = {
+  A1: {
+    name: 'المستوى الأساسي A1',
+    description: 'للمبتدئين - 80 ساعة دراسية',
+    color: 'from-green-400 to-green-600',
+    modules: [
+      {
+        id: 'a1-1',
+        title: 'Erste Kontakte (الاتصالات الأولى)',
+        topics: [
+          {
+            id: 'a1-1-1',
+            title: 'التحيات والتعارف',
+            grammar: ['الضمائر الشخصية (ich, du, er/sie/es, wir, ihr, sie/Sie)', 'فعل sein في المضارع', 'فعل heißen'],
+            vocabulary: [
+              { de: 'Guten Morgen', ar: 'صباح الخير', type: 'phrase' },
+              { de: 'Guten Tag', ar: 'نهارك سعيد', type: 'phrase' },
+              { de: 'Guten Abend', ar: 'مساء الخير', type: 'phrase' },
+              { de: 'Gute Nacht', ar: 'تصبح على خير', type: 'phrase' },
+              { de: 'Hallo', ar: 'مرحباً', type: 'greeting' },
+              { de: 'Tschüss', ar: 'وداعاً', type: 'greeting' },
+              { de: 'Auf Wiedersehen', ar: 'إلى اللقاء', type: 'greeting' },
+              { de: 'Wie heißen Sie?', ar: 'ما اسمك؟ (رسمي)', type: 'phrase' },
+              { de: 'Wie heißt du?', ar: 'ما اسمك؟ (غير رسمي)', type: 'phrase' },
+              { de: 'Ich heiße...', ar: 'اسمي...', type: 'phrase' },
+              { de: 'Woher kommen Sie?', ar: 'من أين أنت؟', type: 'phrase' },
+              { de: 'Ich komme aus...', ar: 'أنا من...', type: 'phrase' }
+            ],
+            dialogues: [
+              {
+                title: 'لقاء في المطار',
+                lines: [
+                  { speaker: 'Anna', de: 'Guten Tag! Wie heißen Sie?', ar: 'نهارك سعيد! ما اسمك؟' },
+                  { speaker: 'Ahmed', de: 'Ich heiße Ahmed. Und Sie?', ar: 'اسمي أحمد. وأنت؟' },
+                  { speaker: 'Anna', de: 'Ich heiße Anna. Woher kommen Sie?', ar: 'اسمي آنا. من أين أنت؟' },
+                  { speaker: 'Ahmed', de: 'Ich komme aus Ägypten. Und Sie?', ar: 'أنا من مصر. وأنت؟' },
+                  { speaker: 'Anna', de: 'Ich komme aus Deutschland.', ar: 'أنا من ألمانيا.' }
+                ]
+              }
+            ],
+            exercises: [
+              {
+                type: 'fill',
+                question: 'أكمل الجملة: Ich _____ Thomas.',
+                options: ['heiße', 'heißen', 'heißt', 'bin'],
+                correct: 0
+              },
+              {
+                type: 'fill',
+                question: 'اختر الإجابة الصحيحة: Woher _____ du?',
+                options: ['komme', 'kommst', 'kommen', 'kommt'],
+                correct: 1
+              }
+            ]
+          },
+          {
+            id: 'a1-1-2',
+            title: 'الأرقام من 0 إلى 100',
+            grammar: ['استخدام الأرقام', 'السؤال عن العمر', 'السؤال عن رقم الهاتف'],
+            vocabulary: [
+              { de: 'null', ar: '0 - صفر', type: 'number' },
+              { de: 'eins', ar: '1 - واحد', type: 'number' },
+              { de: 'zwei', ar: '2 - اثنان', type: 'number' },
+              { de: 'drei', ar: '3 - ثلاثة', type: 'number' },
+              { de: 'vier', ar: '4 - أربعة', type: 'number' },
+              { de: 'fünf', ar: '5 - خمسة', type: 'number' },
+              { de: 'sechs', ar: '6 - ستة', type: 'number' },
+              { de: 'sieben', ar: '7 - سبعة', type: 'number' },
+              { de: 'acht', ar: '8 - ثمانية', type: 'number' },
+              { de: 'neun', ar: '9 - تسعة', type: 'number' },
+              { de: 'zehn', ar: '10 - عشرة', type: 'number' },
+              { de: 'zwanzig', ar: '20 - عشرون', type: 'number' },
+              { de: 'dreißig', ar: '30 - ثلاثون', type: 'number' },
+              { de: 'vierzig', ar: '40 - أربعون', type: 'number' },
+              { de: 'fünfzig', ar: '50 - خمسون', type: 'number' },
+              { de: 'hundert', ar: '100 - مائة', type: 'number' },
+              { de: 'Wie alt sind Sie?', ar: 'كم عمرك؟', type: 'phrase' },
+              { de: 'Ich bin ... Jahre alt', ar: 'عمري ... سنة', type: 'phrase' }
+            ],
+            exercises: [
+              {
+                type: 'number',
+                question: 'كيف تكتب الرقم 17 بالألمانية؟',
+                options: ['siebzehn', 'siebenzehn', 'zehnsieben', 'siebzig'],
+                correct: 0
+              }
+            ]
+          },
+          {
+            id: 'a1-1-3',
+            title: 'الأبجدية والتهجئة',
+            grammar: ['نطق الحروف', 'تهجئة الأسماء', 'الأسئلة بـ Wie schreibt man...?'],
+            vocabulary: [
+              { de: 'Buchstabieren Sie bitte', ar: 'تهجى من فضلك', type: 'phrase' },
+              { de: 'Wie schreibt man das?', ar: 'كيف تكتب هذا؟', type: 'phrase' },
+              { de: 'das Alphabet', ar: 'الأبجدية', type: 'noun' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'a1-2',
+        title: 'Meine Familie und ich (عائلتي وأنا)',
+        topics: [
+          {
+            id: 'a1-2-1',
+            title: 'أفراد العائلة',
+            grammar: ['الأسماء والجنس (der/die/das)', 'صيغة الجمع الأساسية', 'الصفات الملكية (mein/dein/sein/ihr)'],
+            vocabulary: [
+              { de: 'die Familie', ar: 'العائلة', type: 'noun', gender: 'f' },
+              { de: 'der Vater', ar: 'الأب', type: 'noun', gender: 'm' },
+              { de: 'die Mutter', ar: 'الأم', type: 'noun', gender: 'f' },
+              { de: 'der Bruder', ar: 'الأخ', type: 'noun', gender: 'm' },
+              { de: 'die Schwester', ar: 'الأخت', type: 'noun', gender: 'f' },
+              { de: 'der Sohn', ar: 'الابن', type: 'noun', gender: 'm' },
+              { de: 'die Tochter', ar: 'الابنة', type: 'noun', gender: 'f' },
+              { de: 'die Eltern', ar: 'الوالدان', type: 'noun', gender: 'pl' },
+              { de: 'die Geschwister', ar: 'الإخوة', type: 'noun', gender: 'pl' },
+              { de: 'der Großvater/Opa', ar: 'الجد', type: 'noun', gender: 'm' },
+              { de: 'die Großmutter/Oma', ar: 'الجدة', type: 'noun', gender: 'f' },
+              { de: 'der Mann', ar: 'الزوج/الرجل', type: 'noun', gender: 'm' },
+              { de: 'die Frau', ar: 'الزوجة/المرأة', type: 'noun', gender: 'f' },
+              { de: 'das Kind', ar: 'الطفل', type: 'noun', gender: 'n' },
+              { de: 'verheiratet', ar: 'متزوج', type: 'adjective' },
+              { de: 'ledig', ar: 'أعزب', type: 'adjective' },
+              { de: 'geschieden', ar: 'مطلق', type: 'adjective' }
+            ],
+            dialogues: [
+              {
+                title: 'الحديث عن العائلة',
+                lines: [
+                  { speaker: 'Lisa', de: 'Hast du Geschwister?', ar: 'هل لديك إخوة؟' },
+                  { speaker: 'Tom', de: 'Ja, ich habe einen Bruder und eine Schwester.', ar: 'نعم، لدي أخ وأخت.' },
+                  { speaker: 'Lisa', de: 'Wie alt ist dein Bruder?', ar: 'كم عمر أخيك؟' },
+                  { speaker: 'Tom', de: 'Mein Bruder ist 25 Jahre alt.', ar: 'أخي عمره 25 سنة.' }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'a1-2-2',
+            title: 'المهن والوظائف',
+            grammar: ['أفعال العمل', 'السؤال عن المهنة', 'أدوات التعريف والتنكير'],
+            vocabulary: [
+              { de: 'der Arzt / die Ärztin', ar: 'الطبيب / الطبيبة', type: 'noun' },
+              { de: 'der Lehrer / die Lehrerin', ar: 'المعلم / المعلمة', type: 'noun' },
+              { de: 'der Ingenieur / die Ingenieurin', ar: 'المهندس / المهندسة', type: 'noun' },
+              { de: 'der Student / die Studentin', ar: 'الطالب / الطالبة', type: 'noun' },
+              { de: 'der Koch / die Köchin', ar: 'الطباخ / الطباخة', type: 'noun' },
+              { de: 'der Verkäufer / die Verkäuferin', ar: 'البائع / البائعة', type: 'noun' },
+              { de: 'Was sind Sie von Beruf?', ar: 'ما هي مهنتك؟', type: 'phrase' },
+              { de: 'Ich bin ... von Beruf', ar: 'أنا ... بالمهنة', type: 'phrase' },
+              { de: 'arbeiten', ar: 'يعمل', type: 'verb' },
+              { de: 'studieren', ar: 'يدرس', type: 'verb' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'a1-3',
+        title: 'Essen und Trinken (الطعام والشراب)',
+        topics: [
+          {
+            id: 'a1-3-1',
+            title: 'الأطعمة الأساسية',
+            grammar: ['الأفعال haben و mögen', 'أدوات التعريف في حالة الـ Akkusativ'],
+            vocabulary: [
+              { de: 'das Brot', ar: 'الخبز', type: 'noun', gender: 'n' },
+              { de: 'die Milch', ar: 'الحليب', type: 'noun', gender: 'f' },
+              { de: 'der Käse', ar: 'الجبن', type: 'noun', gender: 'm' },
+              { de: 'die Butter', ar: 'الزبدة', type: 'noun', gender: 'f' },
+              { de: 'das Ei / die Eier', ar: 'البيضة / البيض', type: 'noun', gender: 'n' },
+              { de: 'der Apfel', ar: 'التفاحة', type: 'noun', gender: 'm' },
+              { de: 'die Banane', ar: 'الموزة', type: 'noun', gender: 'f' },
+              { de: 'die Orange', ar: 'البرتقالة', type: 'noun', gender: 'f' },
+              { de: 'das Wasser', ar: 'الماء', type: 'noun', gender: 'n' },
+              { de: 'der Kaffee', ar: 'القهوة', type: 'noun', gender: 'm' },
+              { de: 'der Tee', ar: 'الشاي', type: 'noun', gender: 'm' },
+              { de: 'der Saft', ar: 'العصير', type: 'noun', gender: 'm' },
+              { de: 'das Fleisch', ar: 'اللحم', type: 'noun', gender: 'n' },
+              { de: 'der Fisch', ar: 'السمك', type: 'noun', gender: 'm' },
+              { de: 'das Gemüse', ar: 'الخضروات', type: 'noun', gender: 'n' },
+              { de: 'der Salat', ar: 'السلطة', type: 'noun', gender: 'm' }
+            ],
+            dialogues: [
+              {
+                title: 'في المطعم',
+                lines: [
+                  { speaker: 'Kellner', de: 'Was möchten Sie bestellen?', ar: 'ماذا تريد أن تطلب؟' },
+                  { speaker: 'Gast', de: 'Ich möchte einen Kaffee und ein Brötchen, bitte.', ar: 'أريد قهوة وخبزة صغيرة، من فضلك.' },
+                  { speaker: 'Kellner', de: 'Gerne. Sonst noch etwas?', ar: 'بكل سرور. شيء آخر؟' },
+                  { speaker: 'Gast', de: 'Nein, danke. Das ist alles.', ar: 'لا، شكراً. هذا كل شيء.' }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'a1-3-2',
+            title: 'في المطعم والمقهى',
+            grammar: ['الأفعال المنفصلة', 'الأفعال الشرطية mögen و möchten'],
+            vocabulary: [
+              { de: 'das Restaurant', ar: 'المطعم', type: 'noun' },
+              { de: 'das Café', ar: 'المقهى', type: 'noun' },
+              { de: 'die Speisekarte', ar: 'قائمة الطعام', type: 'noun' },
+              { de: 'bestellen', ar: 'يطلب', type: 'verb' },
+              { de: 'bezahlen', ar: 'يدفع', type: 'verb' },
+              { de: 'schmecken', ar: 'طعمه لذيذ', type: 'verb' },
+              { de: 'Guten Appetit!', ar: 'بالهناء والشفاء!', type: 'phrase' },
+              { de: 'Die Rechnung, bitte', ar: 'الحساب، من فضلك', type: 'phrase' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'a1-4',
+        title: 'Wohnen (السكن)',
+        topics: [
+          {
+            id: 'a1-4-1',
+            title: 'المنزل والغرف',
+            grammar: ['حروف الجر المكانية (in, auf, an)', 'الظروف المكانية'],
+            vocabulary: [
+              { de: 'die Wohnung', ar: 'الشقة', type: 'noun', gender: 'f' },
+              { de: 'das Haus', ar: 'المنزل', type: 'noun', gender: 'n' },
+              { de: 'das Zimmer', ar: 'الغرفة', type: 'noun', gender: 'n' },
+              { de: 'das Wohnzimmer', ar: 'غرفة المعيشة', type: 'noun', gender: 'n' },
+              { de: 'das Schlafzimmer', ar: 'غرفة النوم', type: 'noun', gender: 'n' },
+              { de: 'die Küche', ar: 'المطبخ', type: 'noun', gender: 'f' },
+              { de: 'das Bad / das Badezimmer', ar: 'الحمام', type: 'noun', gender: 'n' },
+              { de: 'der Balkon', ar: 'الشرفة', type: 'noun', gender: 'm' },
+              { de: 'der Garten', ar: 'الحديقة', type: 'noun', gender: 'm' },
+              { de: 'die Tür', ar: 'الباب', type: 'noun', gender: 'f' },
+              { de: 'das Fenster', ar: 'النافذة', type: 'noun', gender: 'n' }
+            ]
+          },
+          {
+            id: 'a1-4-2',
+            title: 'الأثاث',
+            grammar: ['الصفات الأساسية', 'تركيب الجمل البسيطة'],
+            vocabulary: [
+              { de: 'der Tisch', ar: 'الطاولة', type: 'noun', gender: 'm' },
+              { de: 'der Stuhl', ar: 'الكرسي', type: 'noun', gender: 'm' },
+              { de: 'das Bett', ar: 'السرير', type: 'noun', gender: 'n' },
+              { de: 'das Sofa', ar: 'الأريكة', type: 'noun', gender: 'n' },
+              { de: 'der Schrank', ar: 'الخزانة', type: 'noun', gender: 'm' },
+              { de: 'die Lampe', ar: 'المصباح', type: 'noun', gender: 'f' },
+              { de: 'der Spiegel', ar: 'المرآة', type: 'noun', gender: 'm' },
+              { de: 'der Teppich', ar: 'السجادة', type: 'noun', gender: 'm' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'a1-5',
+        title: 'Alltag und Freizeit (الحياة اليومية ووقت الفراغ)',
+        topics: [
+          {
+            id: 'a1-5-1',
+            title: 'الوقت والساعة',
+            grammar: ['السؤال عن الوقت', 'التعبير عن الوقت', 'حروف الجر الزمنية (um, am, im)'],
+            vocabulary: [
+              { de: 'die Uhr', ar: 'الساعة', type: 'noun' },
+              { de: 'die Stunde', ar: 'الساعة (60 دقيقة)', type: 'noun' },
+              { de: 'die Minute', ar: 'الدقيقة', type: 'noun' },
+              { de: 'Wie spät ist es?', ar: 'كم الساعة؟', type: 'phrase' },
+              { de: 'Wie viel Uhr ist es?', ar: 'كم الساعة؟', type: 'phrase' },
+              { de: 'Es ist ... Uhr', ar: 'الساعة ...', type: 'phrase' },
+              { de: 'der Morgen', ar: 'الصباح', type: 'noun' },
+              { de: 'der Mittag', ar: 'الظهر', type: 'noun' },
+              { de: 'der Nachmittag', ar: 'بعد الظهر', type: 'noun' },
+              { de: 'der Abend', ar: 'المساء', type: 'noun' },
+              { de: 'die Nacht', ar: 'الليل', type: 'noun' }
+            ]
+          },
+          {
+            id: 'a1-5-2',
+            title: 'أيام الأسبوع والشهور',
+            grammar: ['استخدام التواريخ', 'حروف الجر الزمنية'],
+            vocabulary: [
+              { de: 'Montag', ar: 'الاثنين', type: 'noun' },
+              { de: 'Dienstag', ar: 'الثلاثاء', type: 'noun' },
+              { de: 'Mittwoch', ar: 'الأربعاء', type: 'noun' },
+              { de: 'Donnerstag', ar: 'الخميس', type: 'noun' },
+              { de: 'Freitag', ar: 'الجمعة', type: 'noun' },
+              { de: 'Samstag', ar: 'السبت', type: 'noun' },
+              { de: 'Sonntag', ar: 'الأحد', type: 'noun' },
+              { de: 'Januar', ar: 'يناير', type: 'noun' },
+              { de: 'Februar', ar: 'فبراير', type: 'noun' },
+              { de: 'März', ar: 'مارس', type: 'noun' },
+              { de: 'April', ar: 'أبريل', type: 'noun' },
+              { de: 'Mai', ar: 'مايو', type: 'noun' },
+              { de: 'Juni', ar: 'يونيو', type: 'noun' },
+              { de: 'Juli', ar: 'يوليو', type: 'noun' },
+              { de: 'August', ar: 'أغسطس', type: 'noun' },
+              { de: 'September', ar: 'سبتمبر', type: 'noun' },
+              { de: 'Oktober', ar: 'أكتوبر', type: 'noun' },
+              { de: 'November', ar: 'نوفمبر', type: 'noun' },
+              { de: 'Dezember', ar: 'ديسمبر', type: 'noun' }
+            ]
+          },
+          {
+            id: 'a1-5-3',
+            title: 'الهوايات والأنشطة',
+            grammar: ['الأفعال الشائعة في المضارع', 'التعبير عن الإعجاب والكره'],
+            vocabulary: [
+              { de: 'lesen', ar: 'يقرأ', type: 'verb' },
+              { de: 'schreiben', ar: 'يكتب', type: 'verb' },
+              { de: 'schwimmen', ar: 'يسبح', type: 'verb' },
+              { de: 'laufen', ar: 'يجري', type: 'verb' },
+              { de: 'spielen', ar: 'يلعب', type: 'verb' },
+              { de: 'Fußball spielen', ar: 'يلعب كرة القدم', type: 'phrase' },
+              { de: 'Musik hören', ar: 'يستمع للموسيقى', type: 'phrase' },
+              { de: 'fernsehen', ar: 'يشاهد التلفاز', type: 'verb' },
+              { de: 'kochen', ar: 'يطبخ', type: 'verb' },
+              { de: 'reisen', ar: 'يسافر', type: 'verb' }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  A2: {
+    name: 'المستوى الأساسي A2',
+    description: 'متقدم مبتدئ - 120 ساعة دراسية',
+    color: 'from-blue-400 to-blue-600',
+    modules: [
+      {
+        id: 'a2-1',
+        title: 'Alltag und Biografie (الحياة اليومية والسيرة الذاتية)',
+        topics: [
+          {
+            id: 'a2-1-1',
+            title: 'الحديث عن الماضي',
+            grammar: ['الماضي التام Perfekt', 'الأفعال المساعدة haben و sein', 'التصريف الثالث للأفعال'],
+            vocabulary: [
+              { de: 'gestern', ar: 'أمس', type: 'adverb' },
+              { de: 'vorgestern', ar: 'أول أمس', type: 'adverb' },
+              { de: 'letzte Woche', ar: 'الأسبوع الماضي', type: 'phrase' },
+              { de: 'letztes Jahr', ar: 'السنة الماضية', type: 'phrase' },
+              { de: 'Ich habe ... gemacht', ar: 'لقد فعلت...', type: 'phrase' },
+              { de: 'Ich bin ... gegangen', ar: 'لقد ذهبت...', type: 'phrase' }
+            ],
+            dialogues: [
+              {
+                title: 'ماذا فعلت في عطلة نهاية الأسبوع؟',
+                lines: [
+                  { speaker: 'Maria', de: 'Was hast du am Wochenende gemacht?', ar: 'ماذا فعلت في عطلة نهاية الأسبوع؟' },
+                  { speaker: 'Peter', de: 'Ich habe meine Großeltern besucht. Und du?', ar: 'لقد زرت جدي وجدتي. وأنت؟' },
+                  { speaker: 'Maria', de: 'Ich bin ins Kino gegangen.', ar: 'لقد ذهبت إلى السينما.' }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'a2-1-2',
+            title: 'وصف الأشخاص',
+            grammar: ['الصفات وتصريفها', 'المقارنة (Komparativ und Superlativ)'],
+            vocabulary: [
+              { de: 'groß', ar: 'طويل/كبير', type: 'adjective' },
+              { de: 'klein', ar: 'صغير', type: 'adjective' },
+              { de: 'jung', ar: 'شاب', type: 'adjective' },
+              { de: 'alt', ar: 'كبير بالسن', type: 'adjective' },
+              { de: 'schön', ar: 'جميل', type: 'adjective' },
+              { de: 'hässlich', ar: 'قبيح', type: 'adjective' },
+              { de: 'nett', ar: 'لطيف', type: 'adjective' },
+              { de: 'freundlich', ar: 'ودود', type: 'adjective' },
+              { de: 'die Haare', ar: 'الشعر', type: 'noun' },
+              { de: 'die Augen', ar: 'العيون', type: 'noun' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'a2-2',
+        title: 'Reisen und Verkehr (السفر والمواصلات)',
+        topics: [
+          {
+            id: 'a2-2-1',
+            title: 'وسائل النقل',
+            grammar: ['حروف الجر مع وسائل النقل', 'الأفعال المتعلقة بالحركة'],
+            vocabulary: [
+              { de: 'das Auto', ar: 'السيارة', type: 'noun' },
+              { de: 'der Bus', ar: 'الباص', type: 'noun' },
+              { de: 'die Straßenbahn', ar: 'الترام', type: 'noun' },
+              { de: 'die U-Bahn', ar: 'المترو', type: 'noun' },
+              { de: 'der Zug', ar: 'القطار', type: 'noun' },
+              { de: 'das Flugzeug', ar: 'الطائرة', type: 'noun' },
+              { de: 'das Fahrrad', ar: 'الدراجة', type: 'noun' },
+              { de: 'der Bahnhof', ar: 'محطة القطار', type: 'noun' },
+              { de: 'der Flughafen', ar: 'المطار', type: 'noun' },
+              { de: 'die Haltestelle', ar: 'المحطة', type: 'noun' },
+              { de: 'fahren', ar: 'يقود/يركب', type: 'verb' },
+              { de: 'fliegen', ar: 'يطير', type: 'verb' }
+            ]
+          },
+          {
+            id: 'a2-2-2',
+            title: 'في الفندق',
+            grammar: ['الأفعال الشرطية', 'الجمل الشرطية البسيطة'],
+            vocabulary: [
+              { de: 'das Hotel', ar: 'الفندق', type: 'noun' },
+              { de: 'das Zimmer', ar: 'الغرفة', type: 'noun' },
+              { de: 'die Reservierung', ar: 'الحجز', type: 'noun' },
+              { de: 'der Schlüssel', ar: 'المفتاح', type: 'noun' },
+              { de: 'das Frühstück', ar: 'الفطور', type: 'noun' },
+              { de: 'Ich möchte ein Zimmer reservieren', ar: 'أريد حجز غرفة', type: 'phrase' },
+              { de: 'Haben Sie noch Zimmer frei?', ar: 'هل لديكم غرف متاحة؟', type: 'phrase' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'a2-3',
+        title: 'Gesundheit (الصحة)',
+        topics: [
+          {
+            id: 'a2-3-1',
+            title: 'أجزاء الجسم والأمراض',
+            grammar: ['التعبير عن الألم', 'الأفعال الانعكاسية'],
+            vocabulary: [
+              { de: 'der Kopf', ar: 'الرأس', type: 'noun' },
+              { de: 'der Arm', ar: 'الذراع', type: 'noun' },
+              { de: 'das Bein', ar: 'الساق', type: 'noun' },
+              { de: 'der Bauch', ar: 'البطن', type: 'noun' },
+              { de: 'der Rücken', ar: 'الظهر', type: 'noun' },
+              { de: 'die Hand', ar: 'اليد', type: 'noun' },
+              { de: 'der Fuß', ar: 'القدم', type: 'noun' },
+              { de: 'Kopfschmerzen', ar: 'صداع', type: 'noun' },
+              { de: 'Bauchschmerzen', ar: 'ألم في البطن', type: 'noun' },
+              { de: 'das Fieber', ar: 'الحمى', type: 'noun' },
+              { de: 'die Erkältung', ar: 'الزكام', type: 'noun' },
+              { de: 'der Husten', ar: 'السعال', type: 'noun' },
+              { de: 'Mir tut ... weh', ar: 'يؤلمني...', type: 'phrase' },
+              { de: 'Ich fühle mich nicht gut', ar: 'لا أشعر بأنني بخير', type: 'phrase' }
+            ]
+          },
+          {
+            id: 'a2-3-2',
+            title: 'عند الطبيب',
+            grammar: ['الأفعال الشرطية sollen', 'النصائح والتوصيات'],
+            vocabulary: [
+              { de: 'der Arzt / die Ärztin', ar: 'الطبيب / الطبيبة', type: 'noun' },
+              { de: 'die Apotheke', ar: 'الصيدلية', type: 'noun' },
+              { de: 'das Medikament', ar: 'الدواء', type: 'noun' },
+              { de: 'die Tablette', ar: 'الحبة', type: 'noun' },
+              { de: 'das Rezept', ar: 'الوصفة الطبية', type: 'noun' },
+              { de: 'Gute Besserung!', ar: 'شفاء عاجل!', type: 'phrase' }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  B1: {
+    name: 'المستوى المتوسط B1',
+    description: 'متوسط - 160 ساعة دراسية',
+    color: 'from-orange-400 to-orange-600',
+    modules: [
+      {
+        id: 'b1-1',
+        title: 'Arbeit und Beruf (العمل والمهنة)',
+        topics: [
+          {
+            id: 'b1-1-1',
+            title: 'التقديم للوظيفة',
+            grammar: ['الجمل الجانبية مع dass', 'الجمل النسبية', 'الصيغة الرسمية'],
+            vocabulary: [
+              { de: 'die Bewerbung', ar: 'طلب التوظيف', type: 'noun' },
+              { de: 'der Lebenslauf', ar: 'السيرة الذاتية', type: 'noun' },
+              { de: 'das Vorstellungsgespräch', ar: 'مقابلة العمل', type: 'noun' },
+              { de: 'die Qualifikation', ar: 'المؤهل', type: 'noun' },
+              { de: 'die Erfahrung', ar: 'الخبرة', type: 'noun' },
+              { de: 'die Stelle', ar: 'الوظيفة', type: 'noun' },
+              { de: 'das Gehalt', ar: 'الراتب', type: 'noun' },
+              { de: 'sich bewerben', ar: 'يتقدم للوظيفة', type: 'verb' }
+            ]
+          },
+          {
+            id: 'b1-1-2',
+            title: 'في مكان العمل',
+            grammar: ['الأفعال المركبة', 'الجمل الشرطية مع wenn'],
+            vocabulary: [
+              { de: 'das Büro', ar: 'المكتب', type: 'noun' },
+              { de: 'der Kollege / die Kollegin', ar: 'الزميل / الزميلة', type: 'noun' },
+              { de: 'der Chef / die Chefin', ar: 'المدير / المديرة', type: 'noun' },
+              { de: 'die Besprechung', ar: 'الاجتماع', type: 'noun' },
+              { de: 'das Projekt', ar: 'المشروع', type: 'noun' },
+              { de: 'die Pause', ar: 'الاستراحة', type: 'noun' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'b1-2',
+        title: 'Medien und Kommunikation (الإعلام والتواصل)',
+        topics: [
+          {
+            id: 'b1-2-1',
+            title: 'الإعلام والتكنولوجيا',
+            grammar: ['المبني للمجهول Passiv', 'الجمل غير المباشرة'],
+            vocabulary: [
+              { de: 'das Internet', ar: 'الإنترنت', type: 'noun' },
+              { de: 'der Computer', ar: 'الكمبيوتر', type: 'noun' },
+              { de: 'das Smartphone', ar: 'الهاتف الذكي', type: 'noun' },
+              { de: 'die E-Mail', ar: 'البريد الإلكتروني', type: 'noun' },
+              { de: 'die Nachricht', ar: 'الرسالة', type: 'noun' },
+              { de: 'die Zeitung', ar: 'الجريدة', type: 'noun' },
+              { de: 'das Fernsehen', ar: 'التلفزيون', type: 'noun' },
+              { de: 'das Radio', ar: 'الراديو', type: 'noun' }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  B2: {
+    name: 'المستوى المتقدم B2',
+    description: 'متقدم - 200 ساعة دراسية',
+    color: 'from-purple-400 to-purple-600',
+    modules: [
+      {
+        id: 'b2-1',
+        title: 'Gesellschaft und Politik (المجتمع والسياسة)',
+        topics: [
+          {
+            id: 'b2-1-1',
+            title: 'القضايا الاجتماعية',
+            grammar: ['الجمل الجانبية المعقدة', 'Konjunktiv II', 'التعبير عن الآراء'],
+            vocabulary: [
+              { de: 'die Gesellschaft', ar: 'المجتمع', type: 'noun' },
+              { de: 'die Politik', ar: 'السياسة', type: 'noun' },
+              { de: 'die Demokratie', ar: 'الديمقراطية', type: 'noun' },
+              { de: 'die Umwelt', ar: 'البيئة', type: 'noun' },
+              { de: 'der Klimawandel', ar: 'تغير المناخ', type: 'noun' },
+              { de: 'die Integration', ar: 'الاندماج', type: 'noun' },
+              { de: 'die Gleichberechtigung', ar: 'المساواة', type: 'noun' }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+};
+
+export default function GoetheGermanApp() {
+  const [currentScreen, setCurrentScreen] = useState('home');
+  const [selectedLevel, setSelectedLevel] = useState(null);
+  const [selectedModule, setSelectedModule] = useState(null);
+  const [selectedTopic, setSelectedTopic] = useState(null);
+  const [currentView, setCurrentView] = useState('vocabulary'); // vocabulary, grammar, dialogue, exercise
+  const [userProgress, setUserProgress] = useState({
+    currentLevel: 'A1',
+    completedTopics: [],
+    points: 0,
+    streak: 0
+  });
+  const [exerciseAnswers, setExerciseAnswers] = useState({});
+  const [showExerciseResult, setShowExerciseResult] = useState(false);
+
+  const HomeScreen = () => (
+    <div className="space-y-6">
+      <div className="bg-gradient-to-r from-red-500 via-yellow-400 to-black rounded-2xl p-6 text-white">
+        <h2 className="text-2xl font-bold mb-2">منهاج Goethe-Institut 🇩🇪</h2>
+        <p className="text-lg">تعلم الألمانية وفق المعايير الأوروبية المرجعية</p>
+      </div>
+
+      <div className="bg-white rounded-xl p-6 shadow-lg">
+        <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+          <Award className="text-yellow-500" />
+          مستواك الحالي: {userProgress.currentLevel}
+        </h3>
+        <div className="grid grid-cols-2 gap-4">
+          <div className="bg-blue-50 rounded-lg p-4 text-center">
+            <Star className="mx-auto mb-2 text-blue-500" size={28} />
+            <div className="text-2xl font-bold text-blue-600">{userProgress.points}</div>
+            <div className="text-sm text-gray-600">نقاط</div>
+          </div>
+          <div className="bg-green-50 rounded-lg p-4 text-center">
+            <CheckCircle className="mx-auto mb-2 text-green-500" size={28} />
+            <div className="text-2xl font-bold text-green-600">{userProgress.completedTopics.length}</div>
+            <div className="text-sm text-gray-600">دروس مكتملة</div>
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <h3 className="text-lg font-bold text-gray-700">اختر مستواك:</h3>
+        {Object.entries(goetheCurriculum).map(([level, data]) => (
+          <button
+            key={level}
+            onClick={() => {
+              setSelectedLevel(level);
+              setCurrentScreen('level');
+            }}
+            className={`w-full bg-gradient-to-r ${data.color} text-white rounded-xl p-5 shadow-lg hover:shadow-xl transition`}
+          >
+            <div className="flex items-center justify-between">
+              <div className="text-right">
+                <div className="text-2xl font-bold mb-1">{level}</div>
+                <div className="text-lg">{data.name}</div>
+                <div className="text-sm opacity-90 mt-1">{data.description}</div>
+              </div>
+              <ChevronRight size={32} />
+            </div>
+          </button>
+        ))}
+      </div>
+
+      <div className="bg-yellow-50 border-2 border-yellow-200 rounded-xl p-4">
+        <p className="text-yellow-800 text-sm">
+          💡 <strong>نصيحة:</strong> يتبع هذا التطبيق منهاج معهد Goethe الرسمي المعتمد عالمياً لتعليم اللغة الألمانية
+        </p>
+      </div>
+    </div>
+  );
+
+  const LevelScreen = () => {
+    const levelData = goetheCurriculum[selectedLevel];
+    
+    return (
+      <div className="space-y-6">
+        <div className={`bg-gradient-to-r ${levelData.color} text-white rounded-2xl p-6`}>
+          <h2 className="text-2xl font-bold mb-2">{selectedLevel} - {levelData.name}</h2>
+          <p className="text-lg">{levelData.description}</p>
+        </div>
+
+        <div className="space-y-4">
+          <h3 className="text-xl font-bold text-gray-800">الوحدات الدراسية:</h3>
+          {levelData.modules.map((module, idx) => (
+            <div
+              key={module.id}
+              onClick={() => {
+                setSelectedModule(module);
+                setCurrentScreen('module');
+              }}
+              className="bg-white rounded-xl p-5 shadow-md hover:shadow-lg transition cursor-pointer border-2 border-gray-100"
+            >
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="text-lg font-bold text-gray-800 mb-1">
+                    الوحدة {idx + 1}: {module.title}
+                  </div>
+                  <div className="text-sm text-gray-600">
+                    {module.topics.length} موضوع
+                  </div>
+                </div>
+                <ChevronRight className="text-gray-400" size={24} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
+  const ModuleScreen = () => (
+    <div className="space-y-6">
+      <div className="bg-gradient-to-r from-blue-500 to-purple-500 text-white rounded-2xl p-6">
+        <h2 className="text-xl font-bold mb-2">{selectedModule.title}</h2>
+        <p className="text-sm opacity-90">{selectedLevel}</p>
+      </div>
+
+      <div className="space-y-3">
+        <h3 className="text-lg font-bold text-gray-800">المواضيع:</h3>
+        {selectedModule.topics.map((topic, idx) => (
+          <div
+            key={topic.id}
+            onClick={() => {
+              setSelectedTopic(topic);
+              setCurrentScreen('topic');
+              setCurrentView('vocabulary');
+            }}
+            className="bg-white rounded-xl p-4 shadow-md hover:shadow-lg transition cursor-pointer border-2 border-blue-100"
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="font-bold text-gray-800 mb-1">
+                  {idx + 1}. {topic.title}
+                </div>
+                <div className="text-xs text-gray-600 space-y-1">
+                  <div>📚 {topic.vocabulary?.length || 0} كلمة</div>
+                  {topic.grammar && <div>📖 {topic.grammar.length} قاعدة</div>}
+                  {topic.dialogues && <div>💬 {topic.dialogues.length} حوار</div>}
+                </div>
+              </div>
+              <ChevronRight className="text-gray-400" size={24} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  const TopicScreen = () => (
+    <div className="space-y-6">
+      <div className="bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-2xl p-6">
+        <h2 className="text-xl font-bold mb-2">{selectedTopic.title}</h2>
+        <p className="text-sm opacity-90">{selectedLevel} - {selectedModule.title}</p>
+      </div>
+
+      {/* Navigation Tabs */}
+      <div className="flex gap-2 overflow-x-auto pb-2">
+        <button
+          onClick={() => setCurrentView('vocabulary')}
+          className={`px-4 py-2 rounded-lg font-medium whitespace-nowrap transition ${
+            currentView === 'vocabulary' ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-700'
+          }`}
+        >
+          📚 المفردات
+        </button>
+        {selectedTopic.grammar && (
+          <button
+            onClick={() => setCurrentView('grammar')}
+            className={`px-4 py-2 rounded-lg font-medium whitespace-nowrap transition ${
+              currentView === 'grammar' ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-700'
+            }`}
+          >
+            📖 القواعد
+          </button>
+        )}
+        {selectedTopic.dialogues && (
+          <button
+            onClick={() => setCurrentView('dialogue')}
+            className={`px-4 py-2 rounded-lg font-medium whitespace-nowrap transition ${
+              currentView === 'dialogue' ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-700'
+            }`}
+          >
+            💬 الحوارات
+          </button>
+        )}
+        {selectedTopic.exercises && (
+          <button
+            onClick={() => setCurrentView('exercise')}
+            className={`px-4 py-2 rounded-lg font-medium whitespace-nowrap transition ${
+              currentView === 'exercise' ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-700'
+            }`}
+          >
+            ✏️ التمارين
+          </button>
+        )}
+      </div>
+
+      {/* Content Area */}
+      <div className="space-y-4">
+        {currentView === 'vocabulary' && (
+          <>
+            <h3 className="text-lg font-bold text-gray-800">المفردات الأساسية:</h3>
+            {selectedTopic.vocabulary?.map((word, idx) => (
+              <div key={idx} className="bg-white rounded-xl p-5 shadow-md border-2 border-blue-100">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex-1">
+                    <div className="text-2xl font-bold text-blue-600 mb-2">{word.de}</div>
+                    <div className="text-lg text-gray-700">{word.ar}</div>
+                    {word.gender && (
+                      <div className="mt-2">
+                        <span className={`inline-block px-2 py-1 rounded text-xs font-bold ${
+                          word.gender === 'm' ? 'bg-blue-100 text-blue-700' :
+                          word.gender === 'f' ? 'bg-pink-100 text-pink-700' :
+                          word.gender === 'n' ? 'bg-green-100 text-green-700' :
+                          'bg-purple-100 text-purple-700'
+                        }`}>
+                          {word.gender === 'm' ? 'مذكر (der)' :
+                           word.gender === 'f' ? 'مؤنث (die)' :
+                           word.gender === 'n' ? 'محايد (das)' : 'جمع (die)'}
+                        </span>
+                      </div>
+                    )}
+                    {word.type && (
+                      <div className="mt-2 text-xs text-gray-500">
+                        {word.type === 'noun' ? '📦 اسم' :
+                         word.type === 'verb' ? '⚡ فعل' :
+                         word.type === 'adjective' ? '🎨 صفة' :
+                         word.type === 'phrase' ? '💬 جملة' : '📝 ' + word.type}
+                      </div>
+                    )}
+                  </div>
+                  <button className="bg-blue-100 p-3 rounded-full hover:bg-blue-200 transition">
+                    <Volume2 className="text-blue-600" size={24} />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </>
+        )}
+
+        {currentView === 'grammar' && selectedTopic.grammar && (
+          <>
+            <h3 className="text-lg font-bold text-gray-800">القواعد النحوية:</h3>
+            {selectedTopic.grammar.map((rule, idx) => (
+              <div key={idx} className="bg-gradient-to-r from-orange-50 to-yellow-50 rounded-xl p-5 border-2 border-orange-200">
+                <div className="flex items-start gap-3">
+                  <div className="bg-orange-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0">
+                    {idx + 1}
+                  </div>
+                  <div className="text-gray-800 font-medium">{rule}</div>
+                </div>
+              </div>
+            ))}
+          </>
+        )}
+
+        {currentView === 'dialogue' && selectedTopic.dialogues && (
+          <>
+            {selectedTopic.dialogues.map((dialogue, idx) => (
+              <div key={idx} className="space-y-4">
+                <h3 className="text-lg font-bold text-gray-800 flex items-center gap-2">
+                  <MessageCircle className="text-purple-500" />
+                  {dialogue.title}
+                </h3>
+                {dialogue.lines.map((line, lineIdx) => (
+                  <div key={lineIdx} className={`p-4 rounded-xl ${
+                    lineIdx % 2 === 0 ? 'bg-blue-50 border-2 border-blue-200' : 'bg-green-50 border-2 border-green-200'
+                  }`}>
+                    <div className="font-bold text-sm text-gray-600 mb-2">{line.speaker}:</div>
+                    <div className="text-lg font-bold text-gray-800 mb-1">{line.de}</div>
+                    <div className="text-gray-700">{line.ar}</div>
+                    <button className="mt-2 bg-white px-3 py-1 rounded-full text-sm flex items-center gap-2 hover:bg-gray-100 transition">
+                      <Volume2 size={16} />
+                      استمع
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </>
+        )}
+
+        {currentView === 'exercise' && selectedTopic.exercises && (
+          <>
+            <h3 className="text-lg font-bold text-gray-800">تمارين تطبيقية:</h3>
+            {selectedTopic.exercises.map((exercise, idx) => (
+              <div key={idx} className="bg-white rounded-xl p-5 shadow-md border-2 border-purple-100">
+                <div className="font-bold text-gray-800 mb-4">{exercise.question}</div>
+                <div className="space-y-2">
+                  {exercise.options.map((option, optIdx) => (
+                    <button
+                      key={optIdx}
+                      onClick={() => {
+                        setExerciseAnswers({ ...exerciseAnswers, [idx]: optIdx });
+                        if (optIdx === exercise.correct) {
+                          setUserProgress(prev => ({ ...prev, points: prev.points + 5 }));
+                        }
+                      }}
+                      className={`w-full p-3 rounded-lg text-right border-2 transition ${
+                        exerciseAnswers[idx] === optIdx
+                          ? optIdx === exercise.correct
+                            ? 'bg-green-100 border-green-500'
+                            : 'bg-red-100 border-red-500'
+                          : 'bg-gray-50 border-gray-200 hover:border-purple-400'
+                      }`}
+                    >
+                      {option}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </>
+        )}
+      </div>
+
+      <button
+        onClick={() => {
+          if (!userProgress.completedTopics.includes(selectedTopic.id)) {
+            setUserProgress(prev => ({
+              ...prev,
+              completedTopics: [...prev.completedTopics, selectedTopic.id],
+              points: prev.points + 20
+            }));
+          }
+          setCurrentScreen('module');
+        }}
+        className="w-full bg-green-500 text-white rounded-xl p-4 font-bold text-lg shadow-lg hover:bg-green-600 transition"
+      >
+        ✓ إنهاء الدرس
+      </button>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 p-4" dir="rtl">
+      <div className="max-w-2xl mx-auto">
+        {/* Header */}
+        <div className="bg-white rounded-2xl shadow-lg p-4 mb-6 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="bg-gradient-to-r from-red-500 via-yellow-400 to-black p-2 rounded-xl">
+              <Globe className="text-white" size={24} />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-gray-800">Goethe Deutsch</h1>
+              <p className="text-xs text-gray-500">معهد جوته - المنهاج الرسمي</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 bg-orange-100 px-3 py-1 rounded-full">
+            <span className="text-orange-600 font-bold">{userProgress.streak}</span>
+            <span className="text-orange-600">🔥</span>
+          </div>
+        </div>
+
+        {/* Main Content */}
+        <div className="bg-white rounded-2xl shadow-lg p-6 min-h-[600px]">
+          {currentScreen === 'home' && <HomeScreen />}
+          {currentScreen === 'level' && <LevelScreen />}
+          {currentScreen === 'module' && <ModuleScreen />}
+          {currentScreen === 'topic' && <TopicScreen />}
+        </div>
+
+        {/* Bottom Navigation */}
+        {currentScreen !== 'home' && (
+          <div className="bg-white rounded-2xl shadow-lg p-4 mt-6">
+            <button
+              onClick={() => {
+                if (currentScreen === 'topic') setCurrentScreen('module');
+                else if (currentScreen === 'module') setCurrentScreen('level');
+                else if (currentScreen === 'level') setCurrentScreen('home');
+              }}
+              className="w-full flex items-center justify-center gap-2 text-blue-500 font-bold hover:text-blue-600 transition"
+            >
+              <Home size={20} />
+              {currentScreen === 'topic' ? 'العودة للوحدة' : currentScreen === 'module' ? 'العودة للمستوى' : 'العودة للرئيسية'}
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
